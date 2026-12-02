@@ -48,3 +48,233 @@
   .age-card, .territory-card { grid-column: 1 / -1; }
   .command-item { min-width: 0; }
 }
+
+/* Keep the game inside the viewport on compact devices while allowing the
+   strategy panels to scroll naturally below the map. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+}
+
+.game-shell {
+  min-height: 0;
+}
+
+.main-layout,
+.left-panel,
+.right-panel,
+.world-panel {
+  min-width: 0;
+}
+
+@media (max-width: 850px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-x: none;
+  }
+
+  .game-shell {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .main-layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) 210px;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    flex: none;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .brand {
+    min-width: 0;
+    letter-spacing: 1.3px;
+  }
+
+  .top-actions {
+    flex: none;
+    gap: 6px;
+  }
+
+  .resourcebar {
+    flex: none;
+    min-width: 0;
+    justify-content: flex-start;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .resourcebar > * {
+    flex: none;
+  }
+
+  .world-clock {
+    margin-left: 0;
+    padding-right: 10px;
+  }
+
+  .main-layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    padding: 8px;
+  }
+
+  .world-panel {
+    height: clamp(280px, 52svh, 440px);
+    min-height: 280px;
+    max-height: none;
+  }
+
+  .world-toolbar {
+    min-width: 0;
+    gap: 8px;
+    padding-inline: 9px;
+  }
+
+  .world-title {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .world-title strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .world-tools {
+    flex: none;
+    gap: 3px;
+    margin-left: 0;
+  }
+
+  .world-tools span {
+    width: 28px;
+  }
+
+  .canvas-wrap {
+    min-width: 0;
+  }
+
+  .canvas-hint {
+    max-width: calc(100% - 130px);
+    white-space: nowrap;
+    font-size: 6px;
+  }
+
+  .mini-map-frame {
+    right: 7px;
+    bottom: 7px;
+    width: 105px;
+    height: 78px;
+  }
+
+  .right-panel,
+  .left-panel {
+    min-width: 0;
+  }
+
+  .right-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .left-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .territory-count {
+    flex-wrap: wrap;
+  }
+
+  .territory-rise {
+    margin-left: 0;
+  }
+
+  .bottom-bar {
+    flex: none;
+    min-width: 0;
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 6px;
+  }
+
+  .bottom-bar span:nth-child(2) {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar {
+    padding-inline: 7px;
+  }
+
+  .brand {
+    font-size: 9px;
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .resource {
+    min-width: 94px;
+    margin-right: 8px;
+    padding-right: 8px;
+  }
+
+  .population {
+    min-width: 122px;
+  }
+
+  .world-panel {
+    height: clamp(260px, 48svh, 380px);
+    min-height: 260px;
+  }
+
+  .main-layout {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .left-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .age-card,
+  .territory-card,
+  .players-card {
+    grid-column: 1;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 561px) {
+  html, body {
+    overflow-y: auto;
+  }
+
+  .game-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .main-layout {
+    flex: none;
+    min-height: 440px;
+  }
+}

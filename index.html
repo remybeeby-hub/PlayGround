@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071019" />
+  <title>FRONTIER — Age of Empires, Endless</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="tech-tree.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Frontier home"><span class="brand-mark">F</span><span>FRONTIER<span class="brand-sub">AGE OF EMPIRES</span></span></a>
+      <div class="world-status"><span class="live-dot"></span><span>GALACTIC FRONTIER</span><span class="status-sep">/</span><span class="sector">SECTOR 07–A</span><span class="world-id">WORLD #8,204,119</span></div>
+      <div class="top-actions"><button class="icon-button" id="soundBtn" title="Toggle sound" aria-label="Toggle sound">◖</button><button class="icon-button" id="pauseBtn" title="Pause / resume" aria-label="Pause / resume">Ⅱ</button><div class="avatar">V</div></div>
+    </header>
+
+    <section class="resourcebar" aria-label="Empire resources">
+      <div class="resource"><span class="resource-icon food-icon">✳</span><div><small>FOOD</small><strong id="food">180</strong></div><span class="income" id="foodRate">+4.0/s</span></div>
+      <div class="resource"><span class="resource-icon mineral-icon">◆</span><div><small>MINERALS</small><strong id="minerals">240</strong></div><span class="income" id="mineralRate">+3.0/s</span></div>
+      <div class="resource"><span class="resource-icon alloy-icon">⬡</span><div><small>ALLOY</small><strong id="alloy">0</strong></div><span class="income" id="alloyRate">+0.0/s</span></div>
+      <div class="resource population"><span class="resource-icon pop-icon">♟</span><div><small>POPULATION</small><strong><span id="pop">8</span><i>/</i><span id="popCap">18</span></strong></div><div class="pop-meter"><span id="popFill"></span></div></div>
+      <div class="world-clock"><small>UNIVERSE TIME</small><strong id="clock">00:00:00</strong></div>
+    </section>
+
+    <div class="main-layout">
+      <aside class="left-panel">
+        <section class="age-card">
+          <div class="card-label"><span>YOUR CIVILIZATION</span><span class="tier-tag" id="ageTag">TIER 01</span></div>
+          <div class="age-name" id="ageName">Dawn Age</div>
+          <div class="age-flavor" id="ageFlavor">A spark in the endless dark.</div>
+          <div class="age-progress"><div class="progress-caption"><span>NEXT AGE</span><span id="ageProgressText">0 / 400 XP</span></div><div class="progress-track"><span id="ageProgress"></span></div></div>
+          <button class="advance-button" id="advanceBtn"><span>ADVANCE AGE</span><span class="advance-cost" id="advanceCost">◆ 180</span><span class="button-arrow">↗</span></button>
+          <div class="age-lock" id="ageLock">Reach 400 XP to unlock the next age</div>
+        </section>
+
+        <section class="territory-card">
+          <div class="section-heading"><span>KNOWN SPACE</span><span class="tiny-live"><i></i> LIVE</span></div>
+          <div class="territory-count"><strong id="territoryCount">1</strong><span>territories held</span><span class="territory-rise" id="territoryRise">+0 this run</span></div>
+          <div class="territory-map" id="territoryMap" aria-label="Nearby territories"></div>
+          <div class="map-legend"><span><i class="legend-you"></i>YOU</span><span><i class="legend-neutral"></i>NEUTRAL</span><span><i class="legend-rival"></i>RIVALS</span></div>
+          <button class="scout-button" id="scoutBtn"><span>⌖</span> SCAN FRONTIER <span class="scan-cost">80 ◆</span></button>
+        </section>
+
+        <section class="players-card">
+          <div class="section-heading">EMPIRES IN THIS WORLD <span class="player-count">12.4k</span></div>
+          <div class="empire-row"><span class="rank">01</span><span class="empire-avatar player-you">V</span><span class="empire-name">Verdant Union<small>YOU · <span id="yourScore">1</span> territory</small></span><span class="empire-score" id="scoreYou">1,240</span></div>
+          <div class="empire-row"><span class="rank">02</span><span class="empire-avatar rival-a">K</span><span class="empire-name">Kestrel Combine<small>INDUSTRIAL · 8 sectors</small></span><span class="empire-score">9,820</span></div>
+          <div class="empire-row"><span class="rank">03</span><span class="empire-avatar rival-b">N</span><span class="empire-name">Nacre Collective<small>INFORMATION · 6 sectors</small></span><span class="empire-score">7,460</span></div>
+          <div class="empire-row"><span class="rank">04</span><span class="empire-avatar rival-c">S</span><span class="empire-name">Solari Ascendancy<small>ATOMIC · 5 sectors</small></span><span class="empire-score">6,110</span></div>
+        </section>
+      </aside>
+
+      <section class="world-panel" aria-label="Game world">
+        <div class="world-toolbar"><div class="world-title"><span class="world-eyebrow">HOMEWORLD · EARTH</span><strong>Valley of the First Flame</strong></div><div class="world-coords"><span class="coordinate-dot"></span> 34° 12′ N &nbsp;·&nbsp; 118° 24′ W</div><div class="world-tools"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button><button id="centerBtn" aria-label="Center map">⌖</button></div></div>
+        <div class="canvas-wrap"><canvas id="gameCanvas" aria-label="Isometric strategy game map"></canvas><div class="world-vignette"></div><div class="world-callout" id="worldCallout"><span class="callout-pulse"></span><span id="calloutText">YOUR SETTLEMENT</span></div><div class="selected-info" id="selectedInfo"><span class="selected-icon">⌂</span><span><strong>Hearth of Beginnings</strong><small>COMMAND CENTER · 100%</small></span><button id="closeInfo" aria-label="Close selection">×</button></div><div class="toast" id="toast"></div><div class="canvas-hint">CLICK TO SELECT <span>·</span> DRAG TO PAN <span>·</span> SCROLL TO ZOOM</div><div class="mini-map-frame"><div class="mini-map-title">LOCAL THEATER <span>LIVE</span></div><canvas id="miniMap"></canvas><div class="mini-map-you"></div></div></div>
+        <div class="world-footer"><span><i class="footer-dot"></i><span id="mapStatus">Frontier stable</span></span><span id="unitStatus">8 units · 1 settlement</span><span>SERVER <b>●</b> 23ms</span></div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="command-head"><div><div class="section-heading">COMMAND</div><div class="command-sub" id="commandSub">Build your civilization</div></div><span class="command-key">ESC</span></div>
+        <div class="command-tabs"><button class="active" data-tab="build">BUILD</button><button data-tab="train">TRAIN</button><button data-tab="research">RESEARCH</button></div>
+        <div class="command-list" id="commandList"></div>
+        <section class="production-queue" id="productionQueue" aria-live="polite"></section>
+        <div class="selected-card"><div class="selected-card-heading">SELECTED</div><div class="selected-unit"><span class="unit-portrait">⌂</span><span><strong id="selectionTitle">Hearth of Beginnings</strong><small id="selectionType">COMMAND CENTER · AGE I</small></span></div><div class="unit-stats"><span><small>HEALTH</small><strong id="healthStat">1,000 / 1,000</strong></span><span><small>ARMY</small><strong id="armyStat">8 units</strong></span></div></div>
+        <div class="event-feed"><div class="section-heading">FIELD REPORT <span class="feed-live">LIVE</span></div><div id="feedItems"></div></div>
+      </aside>
+    </div>
+    <footer class="bottom-bar"><span>FRONTIER NETWORK <b>● ONLINE</b></span><span>WORLD 8,204,119 &nbsp;·&nbsp; SHARD 07-A &nbsp;·&nbsp; <span id="fps">60 FPS</span></span><span>PROTECT THE FRONTIER. BUILD FOREVER.</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

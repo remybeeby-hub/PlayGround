@@ -59,8 +59,42 @@ function makeCharacter(text,seedOffset=0){
   const expression=lastMatch(t,[[['smile','happy','cheerful','joyful'],'smiling'],[['sad','melancholy','tired'],'soft'],[['angry','serious','stern'],'focused'],[['mischief','smirk','comeback','clever'],'smirking']])||pick(['calm','smiling','smirking','soft'],r);
   const realism=contains(t,['realistic','lifelike','human','photorealistic','photo realistic'])||identity==='male';
   const locks={identity:!!(identityControl||promptIdentity),age:!!(ageControl||promptAge),hair:!!explicitHair||!!promptedHairStyle,eyes:!!explicitEyes||contains(t,['eyes']),outfit:!!outfitLabel||!!explicitOutfitColor,vibe:contains(t,['vibe','personality','temperament'])};
-  return {seed,name,tagline:pick(['Little magic, big opinions.','A tiny universe of their own.','Definitely up to something lovely.','The plot twist you needed.','A heart full of side quests.'],r),identity,age,build,expression,realism,hair,eyes,outfit,vibe:mood,secret,hairStyle,accessory:pick(accessories,r),skin,features:{freckles:contains(t,['freckles','freckled']),glasses:contains(t,['glasses','spectacles']),scar:contains(t,['scar','scarred']),beautyMark:contains(t,['beauty mark','mole']),beard:contains(t,['beard','bearded','facial hair']),moustache:contains(t,['moustache','mustache','moustached','mustached']),facialHairColor:explicitFacialHair?colorFromPalette('hair',explicitFacialHair):hair,earrings:contains(t,['earrings','ear rings','pierced'])},background:pick([['#eee9ff','#f8e9ef'],['#e2eff1','#f5ede3'],['#f7e9de','#f2e7fa'],['#e9efe5','#f8eedf']],r),locks}
+  return {seed,name,story:'',promptText:text,tagline:pick(['Little magic, big opinions.','A tiny universe of their own.','Definitely up to something lovely.','The plot twist you needed.','A heart full of side quests.'],r),identity,age,build,expression,realism,hair,eyes,outfit,vibe:mood,secret,hairStyle,accessory:pick(accessories,r),skin,features:{freckles:contains(t,['freckles','freckled']),glasses:contains(t,['glasses','spectacles']),scar:contains(t,['scar','scarred']),beautyMark:contains(t,['beauty mark','mole']),beard:contains(t,['beard','bearded','facial hair']),moustache:contains(t,['moustache','mustache','moustached','mustached']),facialHairColor:explicitFacialHair?colorFromPalette('hair',explicitFacialHair):hair,earrings:contains(t,['earrings','ear rings','pierced'])},background:pick([['#eee9ff','#f8e9ef'],['#e2eff1','#f5ede3'],['#f7e9de','#f2e7fa'],['#e9efe5','#f8eedf']],r),locks}
 }
+function generateStory(){
+  const c=character;
+  const version=(c.storyVersion||0)+1;
+  const r=rng((c.seed+version*2654435761)>>>0);
+  const prompt=(c.promptText||promptInput.value).toLowerCase();
+  const worlds=[
+    {match:['star','space','moon','stargaz'],place:'the quiet observatory',scene:'night sky',habits:['maps constellations on any scrap of paper','collects tiny things that fell from the sky','stays up late to make wishes for strangers']},
+    {match:['forest','flower','garden','plant'],place:'the old forest',scene:'morning garden',habits:['knows which flowers bloom before sunrise','leaves small gifts for the forest animals','can find a path home by following the moss']},
+    {match:['tea','cafe','coffee'],place:'a tucked-away little teashop',scene:'tea break',habits:['remembers everyone’s favorite tea','turns quiet afternoons into tiny celebrations','keeps a warm cup ready for a friend']},
+    {match:['cyber','neon','courier','city'],place:'the neon-lit city',scene:'late-night errand',habits:['takes the scenic route, even when they are in a hurry','knows every shortcut between rooftops','makes time to help every stray cat they meet']},
+    {match:['sea','ocean','sailor','mermaid'],place:'the harbor',scene:'changing tide',habits:['collects stories from people coming ashore','can tell the weather by the color of the waves','leaves a little good-luck charm on every boat']},
+    {match:['witch','wizard','magic','spell'],place:'a crooked little tower',scene:'moonlit spell',habits:['keeps a notebook of spells that almost worked','turns everyday chores into small enchantments','saves their gentlest magic for helping friends']}
+  ];
+  const world=worlds.find(item=>contains(prompt,item.match))||{place:'their favorite corner of town',scene:'ordinary day',habits:['finds wonder in the smallest details','always has a clever answer and a kind heart','turns unexpected detours into the best stories']};
+  const name=c.name;
+  const first=pick([
+    `In ${world.place}, ${name} is known for the way they ${pick(world.habits,r)}.`,
+    `Every good story in ${world.place} seems to begin with ${name} and an idea that was just a little too bold.`,
+    `${name} never planned to become a local legend; they only meant to ${pick(world.habits,r)}.`
+  ],r);
+  const second=pick([
+    `With ${c.hair.label} hair and a ${c.outfit.label} look, they bring their ${c.vibe} spirit to every ${world.scene}.`,
+    `People come for the ${c.hair.label} hair and memorable ${c.outfit.label} style, but stay for that ${c.vibe} way of seeing the world.`,
+    `A ${c.outfit.label} outfit, ${c.hair.label} hair, and a ${c.vibe} heart make ${name} hard to forget.`
+  ],r);
+  const secret=c.secret.charAt(0).toLowerCase()+c.secret.slice(1);
+  const third=pick([`Their little secret: ${secret}`,`After all the adventures, ${name} still treasures one thing most: ${secret}`,`And when the day is done, ${secret}`],r);
+  c.storyVersion=version;
+  c.story=[first,second,third].join(' ');
+  $('#character-story').textContent=c.story;
+  $('#story-btn').textContent='Dream up another story';
+  notify('A new little story, made just for them ✨');
+}
+
 function hairBack(c){
  const h=c.hair.main,hs=c.hair.shade,style=c.hairStyle;
  let back=style==='bald'||style==='mohawk'?'<path d=""/>':style==='short crop'?`<path d="M97 162Q82 76 157 64Q233 63 233 162L222 207Q210 180 204 146Q159 165 108 145L103 203Z" fill="${hs}" stroke="#403647" stroke-width="3"/>`:style==='afro'?`<path d="M87 176Q65 144 77 110Q76 73 111 71Q129 50 158 63Q187 49 207 72Q243 72 242 110Q259 145 234 178L229 254Q214 276 195 257L122 260Q99 276 88 250Z" fill="${hs}" stroke="#403647" stroke-width="3"/>`:`<path d="M91 166Q76 75 157 64Q243 63 237 165L231 270Q210 294 194 265L119 271Q93 252 91 166Z" fill="${hs}" stroke="#403647" stroke-width="3" stroke-linejoin="round"/>`;
@@ -107,12 +141,65 @@ function saveCollection(items){localStorage.setItem('persona-collection',JSON.st
 function renderCollection(){const items=loadCollection();$('#collection-count').textContent=items.length;$('#saved-total').textContent=items.length;const list=$('#collection-list');if(!items.length){list.innerHTML='<div class="collection-empty"><span>✧</span><div><b>A universe starts with one.</b><p>Save a character to see them here.</p></div></div>';return}list.innerHTML=items.map((c,i)=>`<button class="saved-card" data-load="${i}"><span class="saved-thumb" style="background:linear-gradient(145deg,${c.background[0]},${c.background[1]})">${renderArt(c)}</span><span><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.hair.label)} hair · ${escapeHtml(c.vibe)}</small></span><span class="remove-saved" data-remove="${i}" title="Remove character">×</span></button>`).join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function notify(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
-function generate(offset=0){const text=promptInput.value.trim();if(!text){notify('Give your character a little spark first ✨');promptInput.focus();return}if(!offset)manualOverrides={};revision+=offset||1;character=makeCharacter(text,revision);if(offset){if($('#identity-control')?.value)delete manualOverrides.identity;if($('#age-control')?.value)delete manualOverrides.age;Object.assign(character,manualOverrides)}render();$('#canvas-status').textContent='YOUR CHARACTER';if(offset)notify('A fresh take, just for you ✧');else notify('Your new character is here ✨')}
+async function generate(offset=0){
+  const text=promptInput.value.trim();
+  if(!text){notify('Give your character a little spark first ✨');promptInput.focus();return}
+  if(!offset)manualOverrides={};
+  revision+=offset||1;
+
+  const local=makeCharacter(text,revision);
+  if(offset){
+    if($('#identity-control')?.value)delete manualOverrides.identity;
+    if($('#age-control')?.value)delete manualOverrides.age;
+    Object.assign(local,manualOverrides);
+  }
+  character=local;
+  render();
+  $('#canvas-status').textContent='YOUR CHARACTER';
+
+  const button=$('#generate-btn');
+  const previous=button.innerHTML;
+  button.disabled=true;
+  button.innerHTML='<span class="btn-sparkle">✦</span><span>Dreaming with AI…</span><span class="btn-arrow">↗</span>';
+  $('#canvas-status').textContent='AI DREAMING';
+  try{
+    const response=await fetch('/api/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:text})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||'The AI could not finish this character.');
+
+    const ai=makeCharacter(data.visualPrompt||text,revision);
+    ai.name=(data.name||ai.name).trim().slice(0,30);
+    ai.tagline=(data.tagline||ai.tagline).trim().slice(0,120);
+    ai.secret=(data.secret||ai.secret).trim().slice(0,300);
+    ai.story=(data.story||'').trim();
+    ai.promptText=text;
+    ai.storyVersion=1;
+    ai.seed=revision?hash(text+':'+revision):ai.seed;
+    character=ai;
+    render();
+    if(ai.story)$('#character-story').textContent=ai.story;
+    $('#story-btn').textContent='Dream up another story';
+    $('#canvas-status').textContent='AI-CRAFTED CHARACTER';
+    notify(offset?'A new AI take, just for you ✧':'Your AI-crafted character is here ✨');
+  }catch(error){
+    if(error.message&&/API_KEY|503|not configured/i.test(error.message)){
+      $('#canvas-status').textContent='LOCAL CHARACTER';
+      notify('AI is not configured yet — using local magic ✨');
+    }else{
+      $('#canvas-status').textContent='LOCAL FALLBACK';
+      notify(error.message||'AI unavailable — using local magic ✨');
+    }
+  }finally{
+    button.disabled=false;
+    button.innerHTML=previous;
+  }
+}
 function randomizeTrait(key){const r=rng((character.seed+Math.floor(Math.random()*999999))>>>0);if(key==='hair'){character.hair=chooseColor('hair',r);character.hairStyle=pick(['soft wavy bob','long flowing hair','neat little bob','playful twin tails','wind-tousled layers','short crop'],r);manualOverrides.hair=character.hair;manualOverrides.hairStyle=character.hairStyle}else if(key==='eyes'){character.eyes=chooseColor('eyes',r);manualOverrides.eyes=character.eyes}else if(key==='outfit'){character.outfit=chooseColor('outfit',r);manualOverrides.outfit=character.outfit}else if(key==='identity'){character.identity=pick(['male','female','nonbinary'],r);manualOverrides.identity=character.identity;$('#identity-control').value=''}else if(key==='age'){character.age=pick(['teen','young adult','adult','middle-aged','elder'],r);manualOverrides.age=character.age;$('#age-control').value=''}else{character.vibe=pick(palettes.vibes,r);manualOverrides.vibe=character.vibe}character.seed=Math.floor(Math.random()*1e9);render();notify(`${key[0].toUpperCase()+key.slice(1)} remixed ✦`)}
 
 promptInput.addEventListener('input',()=>$('#char-count').textContent=`${promptInput.value.length} / 260`);
 $('#char-count').textContent=`${promptInput.value.length} / 260`;
 $('#generate-btn').addEventListener('click',()=>generate());$('#reroll-btn').addEventListener('click',()=>generate(1));$('#remix-btn').addEventListener('click',()=>generate(1));
+$('#story-btn').addEventListener('click',generateStory);
 promptInput.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')generate()});
 document.querySelectorAll('.prompt-chip').forEach(b=>b.addEventListener('click',()=>{promptInput.value=b.dataset.prompt;promptInput.dispatchEvent(new Event('input'));generate()}));
 $('#traits-list').addEventListener('click',e=>{const b=e.target.closest('[data-trait]');if(b)randomizeTrait(b.dataset.trait)});

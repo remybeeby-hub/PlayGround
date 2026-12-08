@@ -25,9 +25,17 @@
           <label class="prompt-label" for="prompt-input">What's your character like?</label>
           <div class="prompt-wrap"><textarea id="prompt-input" maxlength="260" placeholder="A moonlit courier with silver hair, a love for old records, and a secret...">A stargazing witch who collects little trinkets and always has a clever comeback.</textarea><span class="prompt-sparkle">✦</span><div class="prompt-meta"><span>✦ &nbsp;The more you share, the more personal they become.</span><span id="char-count">0 / 260</span></div></div>
           <div class="suggestions-title">NEED A LITTLE SPARK?</div>
-          <div class="prompt-chips"><button class="prompt-chip" data-prompt="A sleepy cloud spirit who runs a tiny tea shop in the sky">☁️ &nbsp; Cloud tea shop</button><button class="prompt-chip" data-prompt="A fearless cyberpunk courier with neon pink hair and a soft spot for stray cats">🌃 &nbsp; Neon cat courier</button><button class="prompt-chip" data-prompt="A mysterious forest guardian who speaks to flowers and wears vintage green">🌿 &nbsp; Forest guardian</button></div>
+          <div class="prompt-chips"><button class="prompt-chip" data-prompt="A sleepy cloud spirit who runs a tiny tea shop in the sky">☁️ &nbsp; Cloud tea shop</button><button class="prompt-chip" data-prompt="A fearless male cyberpunk courier with neon pink hair and a soft spot for stray cats">🌃 &nbsp; Neon cat courier</button><button class="prompt-chip" data-prompt="A mysterious adult forest guardian with realistic features, warm brown skin, silver dreadlocks, and vintage green clothes">🌿 &nbsp; Forest guardian</button></div>
+          <div class="creative-controls" aria-label="Creative controls">
+            <label>Identity
+              <select id="identity-control"><option value="">Prompt decides</option><option value="male">Male</option><option value="female">Female</option><option value="nonbinary">Nonbinary</option></select>
+            </label>
+            <label>Age
+              <select id="age-control"><option value="">Prompt decides</option><option value="teen">Teen</option><option value="young adult">Young adult</option><option value="adult">Adult</option><option value="middle aged">Middle-aged</option><option value="elder">Elder</option></select>
+            </label>
+          </div>
           <button id="generate-btn" class="generate-btn"><span class="btn-sparkle">✦</span><span>Create my character</span><span class="btn-arrow">↗</span></button>
-          <p class="prompt-footnote"><span>✧</span> No wrong answers. Just unexpected details.</p>
+          <p class="prompt-footnote"><span>✧</span> Your prompt leads: specific details beat random choices. Identity and age selectors are optional overrides.</p>
         </aside>
         <section class="portrait-panel panel" aria-label="Generated character">
           <div class="portrait-top"><div class="canvas-label"><span class="live-dot"></span><span id="canvas-status">YOUR CHARACTER</span></div><button id="reroll-btn" class="icon-button" title="Surprise me with a new take" aria-label="Surprise me">⟳</button></div>
@@ -37,6 +45,7 @@
         <aside class="details-panel panel">
           <div class="details-heading"><div><span class="section-kicker">THE LITTLE DETAILS</span><h2>Made just for you</h2></div><span class="detail-stamp">✦</span></div>
           <div id="traits-list" class="traits-list"></div>
+           <section class="story-card" aria-label="Locally generated character story"><div class="story-heading"><span>LOCAL GENERATIVE AI</span><button id="story-btn" type="button">Dream up their story</button></div><p id="character-story" aria-live="polite">A little origin story will appear here, made from your prompt and character details.</p><small>No account or API key needed · generated on this device</small></section>
           <div class="character-note"><div class="note-icon">✧</div><div><span>THEIR LITTLE SECRET</span><p id="character-secret">Keeps a jar of fallen stars under the bed. One of them still twinkles.</p></div></div>
           <div class="detail-footer"><span>✦ MADE WITH A LITTLE MAGIC</span><button id="remix-btn">Remix details <span>↻</span></button></div>
         </aside>

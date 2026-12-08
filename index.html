@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ff">
+  <title>Persona Studio — Anime character maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Persona Studio home"><span class="brand-mark">✳</span><span>persona<span class="brand-light">.studio</span></span></a>
+      <nav class="topnav" aria-label="Main navigation"><a class="nav-active" href="#create">Create</a><a href="#collection">My collection <span id="collection-count" class="nav-count">0</span></a></nav>
+      <div class="top-actions"><span class="local-badge"><i></i> YOUR CREATIVE SPACE</span><button class="avatar-mini" aria-label="Your profile">Y</button></div>
+    </header>
+    <main id="create" class="workspace">
+      <section class="intro"><div><div class="eyebrow"><span class="sparkle">✦</span> YOUR IMAGINATION, ANIME-FIED</div><h1>Meet your next <span>main character.</span></h1><p>Describe a vibe, a world, a tiny detail. I'll dream up the rest.</p></div><div class="step-label"><span>01</span> / 03 <div class="step-line"><i></i></div> CREATE</div></section>
+      <div class="studio-grid">
+        <aside class="prompt-panel panel">
+          <div class="panel-heading"><div><span class="section-kicker">THE IDEA</span><h2>Start with a prompt</h2></div><span class="magic-icon">✧</span></div>
+          <label class="prompt-label" for="prompt-input">What's your character like?</label>
+          <div class="prompt-wrap"><textarea id="prompt-input" maxlength="260" placeholder="A moonlit courier with silver hair, a love for old records, and a secret...">A stargazing witch who collects little trinkets and always has a clever comeback.</textarea><span class="prompt-sparkle">✦</span><div class="prompt-meta"><span>✦ &nbsp;The more you share, the more personal they become.</span><span id="char-count">0 / 260</span></div></div>
+          <div class="suggestions-title">NEED A LITTLE SPARK?</div>
+          <div class="prompt-chips"><button class="prompt-chip" data-prompt="A sleepy cloud spirit who runs a tiny tea shop in the sky">☁️ &nbsp; Cloud tea shop</button><button class="prompt-chip" data-prompt="A fearless cyberpunk courier with neon pink hair and a soft spot for stray cats">🌃 &nbsp; Neon cat courier</button><button class="prompt-chip" data-prompt="A mysterious forest guardian who speaks to flowers and wears vintage green">🌿 &nbsp; Forest guardian</button></div>
+          <button id="generate-btn" class="generate-btn"><span class="btn-sparkle">✦</span><span>Create my character</span><span class="btn-arrow">↗</span></button>
+          <p class="prompt-footnote"><span>✧</span> No wrong answers. Just unexpected details.</p>
+        </aside>
+        <section class="portrait-panel panel" aria-label="Generated character">
+          <div class="portrait-top"><div class="canvas-label"><span class="live-dot"></span><span id="canvas-status">YOUR CHARACTER</span></div><button id="reroll-btn" class="icon-button" title="Surprise me with a new take" aria-label="Surprise me">⟳</button></div>
+          <div class="portrait-stage" id="portrait-stage"><div class="star star-a">✦</div><div class="star star-b">✧</div><div class="star star-c">✦</div><div class="star star-d">·</div><div id="character-art" class="character-art"></div><div class="stage-caption"><span>PERSONA NO. <b id="persona-number">0048</b></span><span class="caption-right">✧&nbsp; 1 of 1</span></div></div>
+          <div class="portrait-bottom"><div class="character-title"><div class="name-row"><h2 id="character-name">Lumi Starling</h2><button id="rename-btn" class="rename-btn" title="Rename character" aria-label="Rename character">✎</button></div><p id="character-tagline">Little magic, big opinions.</p></div><div class="portrait-actions"><button id="save-btn" class="save-btn"><span>♡</span> Save</button><button id="download-btn" class="download-btn" title="Download portrait" aria-label="Download portrait">↓</button></div></div>
+        </section>
+        <aside class="details-panel panel">
+          <div class="details-heading"><div><span class="section-kicker">THE LITTLE DETAILS</span><h2>Made just for you</h2></div><span class="detail-stamp">✦</span></div>
+          <div id="traits-list" class="traits-list"></div>
+          <div class="character-note"><div class="note-icon">✧</div><div><span>THEIR LITTLE SECRET</span><p id="character-secret">Keeps a jar of fallen stars under the bed. One of them still twinkles.</p></div></div>
+          <div class="detail-footer"><span>✦ MADE WITH A LITTLE MAGIC</span><button id="remix-btn">Remix details <span>↻</span></button></div>
+        </aside>
+      </div>
+      <section id="collection" class="collection-section"><div class="collection-head"><div><span class="section-kicker">YOUR UNIVERSE</span><h2>Saved characters <span id="saved-total">0</span></h2></div><p>Your little cast of characters, all in one place.</p></div><div id="collection-list" class="collection-list"><div class="collection-empty"><span>✧</span><div><b>A universe starts with one.</b><p>Save a character to see them here.</p></div></div></div></section>
+      <footer><span>PERSONA.STUDIO</span><span>MAKE BELIEVE, BEAUTIFULLY. &nbsp;✦</span></footer>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+const $ = (s) => document.querySelector(s);
+const promptInput = $('#prompt-input');
+const traitDefs = [
+  ['hair','✿','HAIR'],['eyes','◉','EYES'],['outfit','♧','SIGNATURE LOOK'],['vibe','✧','OVERALL VIBE']
+];
+const palettes = {
+  hair:[['#56466f','#382f53','midnight plum'],['#e7d2a4','#c7a96d','honey blonde'],['#d98d9a','#b96279','rose pink'],['#8eaf9e','#608877','sage green'],['#394c73','#27334f','ocean blue'],['#d6d4e5','#aaa7c5','moon silver'],['#c86d50','#9f493b','copper'],['#433a3a','#2d282f','espresso']],
+  eyes:[['#78a994','#4a7c72','moss green'],['#8a77c5','#604ea0','amethyst'],['#5482b0','#365e91','rainy blue'],['#c98764','#a45f46','amber'],['#b57488','#8d526e','rose'],['#53666a','#344c55','storm grey']],
+  outfit:[['#bba8e9','#8068c1','starlight layers'],['#a9c8b3','#698e79','garden cottagecore'],['#f1c0c3','#cf8898','soft pink streetwear'],['#7c85ad','#4d557b','midnight academy'],['#e8c996','#bd9662','sunny vintage'],['#9bcad0','#61a3af','sky sailor uniform']],
+  vibes:['dreamy & a little mischievous','gentle, with hidden courage','quietly magnetic','sunshine with a secret','curious about everything','chaotic good, obviously','soft-hearted daydreamer','cool as a midnight breeze']
+};
+const names=['Lumi Starling','Mika Sol','Nori Bell','Ari Moon','Yuna Vale','Kiko Bloom','Sora Finch','Mina Reverie','Hana Wisp','Rumi Day'];
+const secrets=['Keeps a tiny constellation map folded inside their sleeve.','Has a secret stash of caramel sweets for rainy days.','Talks to the moon when nobody else is listening.','Once befriended a ghost. They still send postcards.','Can remember every dream they have ever had.','Leaves little notes of encouragement in library books.','Collects shiny things that remind them of home.'];
+const accessories=['✦','♡','☾','❀','✧','♧'];
+let character, revision=0, toastTimer;
+
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let n=seed>>>0;return()=>{n=(n+0x6D2B79F5)>>>0;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function pick(arr,r){return arr[Math.floor(r()*arr.length)]}
+function chooseColor(kind,r){const p=pick(palettes[kind],r);return {main:p[0],shade:p[1],label:p[2]}}
+function contains(text,words){return words.some(w=>text.includes(w))}
+function makeCharacter(text,seedOffset=0){
+  const seed=hash(text.toLowerCase()+':'+seedOffset),r=rng(seed),t=text.toLowerCase();
+  let hair=chooseColor('hair',r),eyes=chooseColor('eyes',r),outfit=chooseColor('outfit',r);
+  const hairMap=[['silver|white hair|moon hair','silver'],['pink|rose hair','pink'],['blue hair|navy hair|cyan hair','blue'],['green hair|sage hair','green'],['blonde|golden hair|honey hair','blonde'],['red hair|ginger|copper hair','copper'],['black hair|dark hair','dark']];
+  const eyeMap=[['green eyes|emerald','green'],['purple eyes|violet eyes','violet'],['blue eyes|azure','blue'],['brown eyes|amber eyes|gold eyes','amber'],['pink eyes','rose'],['grey eyes|gray eyes','grey']];
+  const outfitMap=[['witch|wizard|magic|spell','starlight layers'],['forest|flower|garden|plant','garden cottagecore'],['cyber|neon|city|punk','midnight academy'],['pink|cute|kawaii','soft pink streetwear'],['ocean|sailor|sea|mermaid','sky sailor uniform'],['vintage|retro|record','sunny vintage']];
+  for(const [keys,lab] of hairMap)if(contains(t,keys.split('|'))){hair=palettes.hair.find(x=>x[2]===lab);hair={main:hair[0],shade:hair[1],label:hair[2]};break}
+  for(const [keys,lab] of eyeMap)if(contains(t,keys.split('|'))){eyes=palettes.eyes.find(x=>x[2]===lab);eyes={main:eyes[0],shade:eyes[1],label:eyes[2]};break}
+  for(const [keys,lab] of outfitMap)if(contains(t,keys.split('|'))){outfit=palettes.outfit.find(x=>x[2]===lab);outfit={main:outfit[0],shade:outfit[1],label:outfit[2]};break}
+  const hairStyle=contains(t,['twin-tail','twin tail','pigtail'])?'twin tails':contains(t,['short hair','pixie','boyish'])?'short crop':contains(t,['long hair','flowing'])?'long flowing hair':pick(['soft wavy bob','long flowing hair','neat little bob','playful twin tails','wind-tousled layers'],r);
+  const mood=contains(t,['sleepy','shy','quiet','gentle'])?'softly thoughtful':contains(t,['fearless','brave','bold','warrior'])?'fearlessly kind':contains(t,['mysterious','secret','mystery'])?'delightfully mysterious':contains(t,['chaos','mischief','clever','comeback'])?'mischief in human form':pick(palettes.vibes,r);
+  const first=pick(names,r).split(' ')[0];
+  const name=contains(t,['witch'])?'Lumi Starling':contains(t,['cloud'])?'Momo Nimbus':contains(t,['courier'])?'Mika Rush':contains(t,['forest'])?'Hana Fern':`${first} ${pick(['Starling','Moon','Vale','Bloom','Wisp','Sol'],r)}`;
+  const secret=contains(t,['cat'])?'Has a rotating cast of neighborhood cats who think they are the boss.':contains(t,['star','space','moon','stargaz'])?pick(['Knows the names of all 88 constellations. Only tells the stars.','Keeps a jar of fallen stars under the bed. One still twinkles.'],r):contains(t,['tea'])?'Has a secret blend of tea that tastes like your happiest memory.':pick(secrets,r);
+  return {seed,name,tagline:pick(['Little magic, big opinions.','A tiny universe of their own.','Definitely up to something lovely.','The plot twist you needed.','A heart full of side quests.'],r),hair,eyes,outfit,vibe:mood,secret,hairStyle,accessory:pick(accessories,r),skin:pick(['#f4cbb8','#e5b29b','#f2d5bd','#c88f77','#d9a68e'],r),background:pick([['#eee9ff','#f8e9ef'],['#e2eff1','#f5ede3'],['#f7e9de','#f2e7fa'],['#e9efe5','#f8eedf']],r)}
+}
+function hairBack(c){
+ const h=c.hair.main,hs=c.hair.shade,style=c.hairStyle;
+ let back=`<path d="M91 166 Q76 75 157 64 Q243 63 237 165 L231 270 Q210 294 194 265 L119 271 Q93 252 91 166Z" fill="${hs}" stroke="#403647" stroke-width="3" stroke-linejoin="round"/>`;
+ if(style.includes('twin'))back+=`<path d="M105 107 Q62 86 55 144 Q56 196 95 207 L115 179Z M218 105 Q266 83 274 144 Q272 196 231 208 L211 176Z" fill="${h}" stroke="#403647" stroke-width="3"/><path d="M67 146Q74 166 94 176 M260 145Q251 166 232 177" fill="none" stroke="${hs}" stroke-width="5" stroke-linecap="round"/>`;
+ if(style.includes('long'))back+=`<path d="M100 138 Q75 221 98 292 Q110 309 122 287 L131 204 M215 136 Q246 221 226 291 Q215 307 202 286 L191 205" fill="${h}" stroke="#403647" stroke-width="3"/>`;
+ return back;
+}
+function hairFront(c){
+ const h=c.hair.main,style=c.hairStyle;
+ const bangs=style.includes('short')?`<path d="M93 130 Q86 76 160 72 Q227 72 230 130 Q205 108 184 125 Q159 99 143 128 Q116 109 93 143Z" fill="${h}" stroke="#403647" stroke-width="3" stroke-linejoin="round"/>`:`<path d="M91 137 Q81 70 157 67 Q233 66 237 138 Q215 111 195 125 Q179 143 168 124 Q146 107 130 134 Q110 114 91 148Z" fill="${h}" stroke="#403647" stroke-width="3" stroke-linejoin="round"/>`;
+ return bangs+`<path d="M105 94Q128 75 151 77" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5" stroke-linecap="round"/>`;
+}
+function outfitSvg(c){const col=c.outfit.main,shade=c.outfit.shade;return `<path d="M120 262 Q132 249 145 247 L160 261 L176 247 Q191 250 202 262 L227 290 Q216 303 198 296 L194 372 L124 372 L120 296 Q103 304 92 290Z" fill="${col}" stroke="#443849" stroke-width="3" stroke-linejoin="round"/><path d="M145 249L160 270L176 249L187 259L173 286L160 277L148 286L134 259Z" fill="#fff1e9" stroke="#443849" stroke-width="2.5"/><path d="M160 277L154 293L160 300L166 293Z" fill="${shade}"/><path d="M125 319Q160 329 194 318" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="4"/><path d="M130 347Q160 356 190 347" fill="none" stroke="${shade}" stroke-opacity=".5" stroke-width="3"/><circle cx="160" cy="311" r="3" fill="#fff4d7"/><path d="M103 286L119 278M217 286L201 278" stroke="${shade}" stroke-width="5" stroke-linecap="round"/>`}
+function renderArt(c){
+ const h=c.hair.main,eye=c.eyes.main;
+ return `<svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anime portrait of ${c.name}"><g stroke-linecap="round" stroke-linejoin="round">${outfitSvg(c)}<path d="M144 224L143 259Q160 276 177 258L176 223Z" fill="${c.skin}" stroke="#594450" stroke-width="2.5"/><ellipse cx="96" cy="174" rx="12" ry="17" fill="${c.skin}" stroke="#594450" stroke-width="2.5"/><ellipse cx="224" cy="174" rx="12" ry="17" fill="${c.skin}" stroke="#594450" stroke-width="2.5"/>${hairBack(c)}<path d="M103 142 Q103 111 160 111 Q218 111 217 146 L211 199 Q204 241 160 247 Q116 240 109 199Z" fill="${c.skin}" stroke="#594450" stroke-width="3"/><path d="M113 172Q130 158 148 172Q145 190 131 191Q116 189 113 172Z" fill="#fffdf8"/><path d="M171 172Q189 158 207 172Q204 190 189 191Q174 189 171 172Z" fill="#fffdf8"/><ellipse cx="132" cy="178" rx="7" ry="11" fill="${eye}"/><ellipse cx="190" cy="178" rx="7" ry="11" fill="${eye}"/><ellipse cx="134" cy="174" rx="2.8" ry="4" fill="white"/><ellipse cx="192" cy="174" rx="2.8" ry="4" fill="white"/><path d="M111 168Q128 154 148 166M171 166Q191 154 209 168" fill="none" stroke="#493946" stroke-width="4"/><path d="M153 200Q160 204 165 200" fill="none" stroke="#b67a79" stroke-width="2"/><path d="M150 218Q160 227 171 217Q163 213 157 215Q153 215 150 218Z" fill="#bd6f78"/><path d="M119 202Q130 207 141 202M180 202Q191 207 201 202" fill="none" stroke="#df9298" stroke-opacity=".65" stroke-width="5"/>${hairFront(c)}<circle cx="223" cy="126" r="11" fill="#fff1d2" stroke="#594450" stroke-width="2.5"/><text x="223" y="130" text-anchor="middle" font-size="12" fill="#b98b52">${c.accessory}</text><path d="M117 247Q124 260 137 264M203 246Q196 259 184 264" fill="none" stroke="${h}" stroke-width="8"/></g></svg>`;
+}
+function render(){
+ const c=character;$('#character-art').innerHTML=renderArt(c);$('#character-name').textContent=c.name;$('#character-tagline').textContent=c.tagline;$('#character-secret').textContent=c.secret;$('#persona-number').textContent=String(c.seed%9000+1000);
+ const stage=$('#portrait-stage');stage.style.background=`linear-gradient(145deg,${c.background[0]},${c.background[1]})`;
+ $('#traits-list').innerHTML=traitDefs.map(([key,icon,label])=>`<div class="trait-row"><span class="trait-icon">${icon}</span><div class="trait-copy"><span class="trait-label">${label}</span><span class="trait-value">${key==='hair'?`${c.hair.label} · ${c.hairStyle}`:key==='eyes'?c.eyes.label:key==='outfit'?c.outfit.label:c.vibe}</span></div><button class="trait-reroll" data-trait="${key}" title="Try another ${label.toLowerCase()}" aria-label="Try another ${label.toLowerCase()}">↻</button></div>`).join('');
+ $('#save-btn').classList.toggle('saved',loadCollection().some(x=>x.seed===c.seed&&x.name===c.name));$('#save-btn').innerHTML=$('#save-btn').classList.contains('saved')?'<span>♥</span> Saved':'<span>♡</span> Save';
+}
+function loadCollection(){try{return JSON.parse(localStorage.getItem('persona-collection')||'[]')}catch{return[]}}
+function saveCollection(items){localStorage.setItem('persona-collection',JSON.stringify(items));renderCollection()}
+function renderCollection(){const items=loadCollection();$('#collection-count').textContent=items.length;$('#saved-total').textContent=items.length;const list=$('#collection-list');if(!items.length){list.innerHTML='<div class="collection-empty"><span>✧</span><div><b>A universe starts with one.</b><p>Save a character to see them here.</p></div></div>';return}list.innerHTML=items.map((c,i)=>`<button class="saved-card" data-load="${i}"><span class="saved-thumb" style="background:linear-gradient(145deg,${c.background[0]},${c.background[1]})">${renderArt(c)}</span><span><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.hair.label)} hair · ${escapeHtml(c.vibe)}</small></span><span class="remove-saved" data-remove="${i}" title="Remove character">×</span></button>`).join('')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2100)}
+function generate(offset=0){const text=promptInput.value.trim();if(!text){notify('Give your character a little spark first ✨');promptInput.focus();return}revision+=offset||1;character=makeCharacter(text,revision);render();$('#canvas-status').textContent='YOUR CHARACTER';if(offset)notify('A fresh take, just for you ✧');else notify('Your new character is here ✨')}
+function randomizeTrait(key){const r=rng((character.seed+Math.floor(Math.random()*999999))>>>0);if(key==='hair'){character.hair=chooseColor('hair',r);character.hairStyle=pick(['soft wavy bob','long flowing hair','neat little bob','playful twin tails','wind-tousled layers','short crop'],r)}else if(key==='eyes')character.eyes=chooseColor('eyes',r);else if(key==='outfit')character.outfit=chooseColor('outfit',r);else character.vibe=pick(palettes.vibes,r);character.seed=Math.floor(Math.random()*1e9);render();notify(`${key[0].toUpperCase()+key.slice(1)} remixed ✦`)}
+
+promptInput.addEventListener('input',()=>$('#char-count').textContent=`${promptInput.value.length} / 260`);
+$('#char-count').textContent=`${promptInput.value.length} / 260`;
+$('#generate-btn').addEventListener('click',()=>generate());$('#reroll-btn').addEventListener('click',()=>generate(1));$('#remix-btn').addEventListener('click',()=>generate(1));
+promptInput.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')generate()});
+document.querySelectorAll('.prompt-chip').forEach(b=>b.addEventListener('click',()=>{promptInput.value=b.dataset.prompt;promptInput.dispatchEvent(new Event('input'));generate()}));
+$('#traits-list').addEventListener('click',e=>{const b=e.target.closest('[data-trait]');if(b)randomizeTrait(b.dataset.trait)});
+$('#save-btn').addEventListener('click',()=>{const items=loadCollection();if(items.some(x=>x.seed===character.seed&&x.name===character.name)){notify('Already saved to your universe ♥');return}items.unshift(JSON.parse(JSON.stringify(character)));saveCollection(items);render();notify(`${character.name} joined your universe ♥`)});
+$('#collection-list').addEventListener('click',e=>{const remove=e.target.closest('[data-remove]');if(remove){e.stopPropagation();const items=loadCollection();items.splice(Number(remove.dataset.remove),1);saveCollection(items);render();notify('Character removed');return}const card=e.target.closest('[data-load]');if(card){const item=loadCollection()[Number(card.dataset.load)];if(item){character=item;render();$('#create').scrollIntoView({behavior:'smooth'});notify(`${character.name} is back ✨`)}}});
+$('#rename-btn').addEventListener('click',()=>{const n=window.prompt('Give your character a name:',character.name);if(n&&n.trim()){character.name=n.trim().slice(0,30);render();notify('A perfect name ✧')}});
+$('#download-btn').addEventListener('click',()=>{const svg=renderArt(character);const blob=new Blob([svg],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=800;const ctx=canvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,640,800);grad.addColorStop(0,character.background[0]);grad.addColorStop(1,character.background[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,640,800);ctx.drawImage(img,40,0,560,800);canvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${character.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-persona.png`;a.click();URL.revokeObjectURL(a.href);URL.revokeObjectURL(url);notify('Portrait downloaded ✦')},'image/png')};img.src=url});
+character=makeCharacter(promptInput.value,48);render();renderCollection();

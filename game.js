@@ -9,12 +9,65 @@ const player={x:16.5,y:16.5,a:0,pitch:0,hp:100,hunger:82,held:1,bob:0};
 const keys={},inventory=[{name:'Grass',c:'#5d773e',n:64},{name:'Stone',c:'#777a75',n:48},{name:'Oak',c:'#735236',n:32},{name:'Torch',c:'#dfb84d',n:18},{name:'Coal',c:'#41494a',n:12},{name:'Berry',c:'#963e3c',n:8}];
 function makeTex(base,kind){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,64);let seed=kind*91;for(let i=0;i<110;i++){seed=(seed*1664525+1013904223)>>>0;let a=(seed%28)-14;x.fillStyle=`rgba(${a>0?'255':'0'},${a>0?'255':'0'},${a>0?'255':'0'},${Math.abs(a)/180})`;let s=2+(seed%7),px=seed%64,py=(seed>>>8)%64;x.fillRect(px,py,s,s)}if(kind===0){for(let i=0;i<30;i++)x.fillStyle=i%2?'#526d32':'#6f8448',x.fillRect(i*3%64,(i*7)%64,3,15)}if(kind===1){for(let i=0;i<9;i++){x.strokeStyle='#626660';x.lineWidth=2;x.beginPath();let px=(i*17)%64;x.moveTo(px,0);x.lineTo(px+(i%3-1)*12,64);x.stroke()}}if(kind===2){for(let i=0;i<8;i++){x.fillStyle=i%2?'#6b4930':'#896340';x.fillRect(i*8,0,3,64)}}if(kind===3){x.fillStyle='#777d76';for(let i=0;i<18;i++)x.fillRect((i*11)%64,(i*7)%64,6,6)}return c}
 const textures=[makeTex('#66824a',0),makeTex('#777b73',1),makeTex('#765138',2),makeTex('#747873',3)];
-const mobs=[];for(let i=0;i<8;i++){let x,y;do{x=3+Math.random()*26;y=3+Math.random()*26}while(map[Math.floor(y)][Math.floor(x)]||Math.hypot(x-player.x,y-player.y)<7);mobs.push({x,y,hp:100,type:i%3,a:Math.random()*6.28,st: 'PATROL',cool:0,step:0,flank:Math.random()<.5?-1:1,seen:0})}
+const mobs=[];for(let i=0;i<8;i++){let x,y;do{x=3+Math.random()*26;y=3+Math.random()*26}while(map[Math.floor(y)][Math.floor(x)]||Math.hypot(x-player.x,y-player.y)<7);mobs.push({x,y,hp:100,type:i%3,a:Math.random()*6.28,st:'PATROL',cool:0,step:0,flank:Math.random()<.5?-1:1,seen:0,lastSeen:{x:player.x,y:player.y},memory:0,search:Math.random()*6.28,patrol:{x,y},patrolTimer:0,pathTimer:0,path:[],alert:0,hearingCooldown:0})}
 const trees=[];for(let i=0;i<55;i++){let x=2+Math.random()*28,y=2+Math.random()*28;if(!map[Math.floor(y)][Math.floor(x)]&&Math.hypot(x-player.x,y-player.y)>5)trees.push({x,y,s:.8+Math.random()*.5})}
 const dayStart=performance.now();let started=false,last=performance.now(),zoffset=0;
 function cell(x,y){x=Math.floor(x);y=Math.floor(y);return map[y]?.[x]||0}
 function canStand(x,y){return !cell(x-.25,y-.25)&&!cell(x+.25,y-.25)&&!cell(x-.25,y+.25)&&!cell(x+.25,y+.25)}
-function moveMob(m,dt){let dx=player.x-m.x,dy=player.y-m.y,dist=Math.hypot(dx,dy),hasSight=!rayBlock(m.x,m.y,Math.atan2(dy,dx),dist);if(hasSight)m.seen=4;else m.seen-=dt;if(m.seen>0){m.st=dist<2.2?'ENGAGE':(m.hp<45?'FLANK':'HUNT')}else m.st='PATROL';let speed=m.type===1?1.45:m.type===2?1.1:.82;if(m.seen>0){speed*=dist<2.2?1.2:1.35}else speed*=.32;let ang=Math.atan2(dy,dx);if(m.seen>0&&dist>3&&m.st==='FLANK')ang+=m.flank*.85;if(m.cool>0)m.cool-=dt;else if(m.seen>0&&dist<1.8){player.hp-=dt*(m.type===2?8:11);m.cool=.7}let nx=m.x+Math.cos(ang)*speed*dt,ny=m.y+Math.sin(ang)*speed*dt;if(canStand(nx,ny)){m.x=nx;m.y=ny}else{let sang=ang+m.flank*Math.PI/2;if(canStand(m.x+Math.cos(sang)*speed*dt,m.y+Math.sin(sang)*speed*dt)){m.x+=Math.cos(sang)*speed*dt;m.y+=Math.sin(sang)*speed*dt}}m.a=ang;m.step+=dt*speed*7}
+function findPath(start,end){
+ const sx=Math.max(1,Math.min(30,start.x)),sy=Math.max(1,Math.min(30,start.y));
+ const ex=Math.max(1,Math.min(30,end.x)),ey=Math.max(1,Math.min(30,end.y));
+ const queue=[{x:sx,y:sy,p:[{x:sx,y:sy}]}],seen=new Set([sx+','+sy]);
+ for(let i=0;i<queue.length&&i<350;i++){const q=queue[i];if(q.x===ex&&q.y===ey)return q.p;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=q.x+dx,y=q.y+dy,k=x+','+y;if(!seen.has(k)&&x>0&&y>0&&x<31&&y<31&&!cell(x,y)){seen.add(k);queue.push({x,y,p:q.p.concat({x,y})})}}}
+ return []
+}
+function moveMob(m,dt){
+ if(m.hp<=0)return;
+ let dx=player.x-m.x,dy=player.y-m.y,dist=Math.hypot(dx,dy),toPlayer=Math.atan2(dy,dx);
+ let facing=Math.atan2(Math.sin(toPlayer-m.a),Math.cos(toPlayer-m.a));
+ let hasSight=dist<13&&Math.abs(facing)<1.9&&!rayBlock(m.x,m.y,toPlayer,dist);
+ m.hearingCooldown=Math.max(0,m.hearingCooldown-dt);
+ let hearing=dist<5&&m.hearingCooldown<=0&&(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ShiftLeft||keys.ShiftRight);
+ if(hearing){m.lastSeen={x:player.x,y:player.y};m.memory=Math.max(m.memory,3);m.hearingCooldown=1.4}
+ if(hasSight){m.lastSeen={x:player.x,y:player.y};m.memory=7;m.seen=.2;
+  if(dist<11)mobs.forEach(a=>{if(a!==m&&a.hp>0&&Math.hypot(a.x-m.x,a.y-m.y)<7){a.lastSeen={x:m.lastSeen.x,y:m.lastSeen.y};a.memory=Math.max(a.memory,5);a.alert=1.5}})
+ }else{m.seen=Math.max(0,m.seen-dt);m.memory=Math.max(0,m.memory-dt)}
+ m.alert=Math.max(0,m.alert-dt);
+ if(hasSight){m.st=m.hp<45?'RETREAT':dist<2.2?'ENGAGE':m.type===1?'AMBUSH':'HUNT'}
+ else if(m.memory>0)m.st='INVESTIGATE';
+ else m.st='PATROL';
+ let target={x:m.lastSeen.x,y:m.lastSeen.y};
+ if(m.st==='PATROL'){
+  m.patrolTimer-=dt;
+  if(m.patrolTimer<=0||Math.hypot(m.patrol.x-m.x,m.patrol.y-m.y)<.65){
+   for(let tries=0;tries<12;tries++){let x=Math.max(1.5,Math.min(30.5,m.x+(Math.random()-.5)*8)),y=Math.max(1.5,Math.min(30.5,m.y+(Math.random()-.5)*8));if(canStand(x,y)){m.patrol={x,y};break}}
+   m.patrolTimer=3+Math.random()*4
+  }
+  target=m.patrol
+ }
+ if(m.st==='RETREAT'){
+  let away=Math.atan2(m.y-player.y,m.x-player.x)+m.flank*.55;
+  target={x:Math.max(1,Math.min(30,m.x+Math.cos(away)*5)),y:Math.max(1,Math.min(30,m.y+Math.sin(away)*5))}
+ }else if(m.st==='AMBUSH'&&dist>3){
+  let side=toPlayer+m.flank*Math.PI/2;
+  target={x:Math.max(1,Math.min(30,player.x+Math.cos(side)*2.5)),y:Math.max(1,Math.min(30,player.y+Math.sin(side)*2.5))}
+ }
+ let tx=target.x-m.x,ty=target.y-m.y,ang=Math.atan2(ty,tx);
+ m.pathTimer-=dt;
+ if(m.pathTimer<=0){m.pathTimer=.45;m.path=findPath({x:Math.floor(m.x),y:Math.floor(m.y)},{x:Math.floor(target.x),y:Math.floor(target.y)})}
+ if(m.path&&m.path.length>1){let next=m.path[1];tx=next.x+.5-m.x;ty=next.y+.5-m.y;ang=Math.atan2(ty,tx)}
+ let speed=m.type===1?1.5:m.type===2?1.08:.8;
+ if(m.st==='ENGAGE')speed*=dist<1.1?.35:1.05;
+ if(m.st==='INVESTIGATE')speed*=1.1;
+ if(m.st==='PATROL')speed*=.42;
+ if(m.st==='RETREAT')speed*=1.15;
+ if(m.st==='AMBUSH')speed*=.9;
+ if(m.cool>0)m.cool-=dt;
+ else if(hasSight&&dist<1.65){player.hp-=dt*(m.type===2?9:12);m.cool=.65}
+ let nx=m.x+Math.cos(ang)*speed*dt,ny=m.y+Math.sin(ang)*speed*dt;
+ if(canStand(nx,ny)){m.x=nx;m.y=ny}else{let options=[ang+m.flank*Math.PI/2,ang-m.flank*Math.PI/2,ang+Math.PI];for(const a of options){nx=m.x+Math.cos(a)*speed*dt*1.4;ny=m.y+Math.sin(a)*speed*dt*1.4;if(canStand(nx,ny)){m.x=nx;m.y=ny;break}}}
+ m.a=ang;m.step+=dt*speed*7
+}
 function rayBlock(x,y,a,maxD){let dx=Math.cos(a),dy=Math.sin(a),cx=x,cy=y,dist=0;for(let i=0;i<maxD*50;i++){cx+=dx*.02;cy+=dy*.02;dist+=.02;if(cell(cx,cy))return dist; }return 0}
 function render(){let now=performance.now(),dt=Math.min(.033,(now-last)/1000);last=now;if(started){update(dt)}renderWorld(dt);requestAnimationFrame(render)}
 function update(dt){let ang=player.a,s=Math.sin(ang),c=Math.cos(ang),spd=(keys.ShiftLeft||keys.ShiftRight)?3.2:2.15;if(keys.KeyW){let nx=player.x+c*spd*dt,ny=player.y+s*spd*dt;if(canStand(nx,ny)){player.x=nx;player.y=ny}}if(keys.KeyS){let nx=player.x-c*spd*dt,ny=player.y-s*spd*dt;if(canStand(nx,ny)){player.x=nx;player.y=ny}}if(keys.KeyA){let nx=player.x+s*spd*dt,ny=player.y-c*spd*dt;if(canStand(nx,ny)){player.x=nx;player.y=ny}}if(keys.KeyD){let nx=player.x-s*spd*dt,ny=player.y+c*spd*dt;if(canStand(nx,ny)){player.x=nx;player.y=ny}}player.bob+=dt*(keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD?9:3);player.hunger-=dt*.12;if(player.hunger<0){player.hunger=0;player.hp-=dt*.4}else if(player.hunger>70&&player.hp<100)player.hp+=dt*.5;player.hp=Math.max(0,Math.min(100,player.hp));mobs.forEach(m=>moveMob(m,dt));if(player.hp<=0){player.hp=100;player.x=16.5;player.y=16.5}}
@@ -38,7 +91,7 @@ function buildHotbar(){let hb=document.getElementById('hotbar');hb.innerHTML='';
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Digit')){let n=+e.code.slice(5)-1;if(n>=0&&n<6){player.held=n;buildHotbar()}}});addEventListener('keyup',e=>keys[e.code]=false);
 canvas.addEventListener('click',()=>{if(!started)return;if(document.pointerLockElement!==canvas)canvas.requestPointerLock?.()});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){player.a+=e.movementX*.0022;player.pitch=Math.max(-250,Math.min(250,player.pitch-e.movementY*.9))}});
 function rayHit(){let dx=Math.cos(player.a),dy=Math.sin(player.a);for(let d=.1;d<6;d+=.05){let x=player.x+dx*d,y=player.y+dy*d;if(cell(x,y))return{x:Math.floor(x),y:Math.floor(y),d}}return null}
-canvas.addEventListener('mousedown',e=>{if(!started)return;if(e.button===0){let h=rayHit();if(h){map[h.y][h.x]=0;setTimeout(()=>{if(!map[h.y][h.x])map[h.y][h.x]=0},1)}}if(e.button===2){let h=rayHit();if(h&&inventory[player.held].n>0){let bx=h.x-Math.round(Math.cos(player.a)),by=h.y-Math.round(Math.sin(player.a));if(!cell(bx,by)&&Math.hypot(bx+.5-player.x,by+.5-player.y)>.7){map[by][bx]=player.held===0?1:player.held===1?3:player.held===2?2:1;inventory[player.held].n--}}}});canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('mousedown',e=>{if(!started)return;if(e.button===0){let target=null,best=4;for(const mob of mobs){if(mob.hp<=0)continue;const dx=mob.x-player.x,dy=mob.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let da=Math.atan2(Math.sin(ang),Math.cos(ang));if(dist<best&&Math.abs(da)<.18&&!rayBlock(player.x,player.y,Math.atan2(dy,dx),dist)){target=mob;best=dist}}if(target){target.hp-=34;if(target.hp<=0){target.x=-50;target.y=-50}}else{let h=rayHit();if(h){map[h.y][h.x]=0;setTimeout(()=>{if(!map[h.y][h.x])map[h.y][h.x]=0},1)}}}if(e.button===2){let h=rayHit();if(h&&inventory[player.held].n>0){let bx=h.x-Math.round(Math.cos(player.a)),by=h.y-Math.round(Math.sin(player.a));if(!cell(bx,by)&&Math.hypot(bx+.5-player.x,by+.5-player.y)>.7){map[by][bx]=player.held===0?1:player.held===1?3:player.held===2?2:1;inventory[player.held].n--}}}});canvas.oncontextmenu=e=>e.preventDefault();
 document.getElementById('play').addEventListener('click',()=>{started=true;document.getElementById('start').classList.add('hidden');canvas.requestPointerLock?.()});
 // touch controls
 let stick=document.getElementById('stick'),knob=document.getElementById('knob'),sx=0,sy=0,lookTouch=null;

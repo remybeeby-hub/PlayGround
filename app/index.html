@@ -69,6 +69,22 @@ const campaign=[
  {title:'IV · THE SILENT FLEET',brief:'The Archeon patrol learns that these raiders are probing a larger route. Hold the core and destroy the hostile presence before the corridor collapses.',objective:'Secure the core and clear the frontier',debrief:'No hostile craft remain in the corridor. A dormant fleet signature is moving beyond sensor range.'},
  {title:'V · DAWN OF ARCHEON',brief:'The final raider command has committed to Kepler Nexus. Build the colony, protect the Imperial Core, and secure the frontier at all costs.',objective:'Complete the colony and secure the sector',debrief:'Kepler Nexus is secure. The campaign of Archeon begins, and the Imperial Core stands watch over a new frontier.'}
 ];
+(()=>{
+ const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+ const arcs=[
+  ['THE FRONTIER FRONT','Kepler Nexus','A raider screening force','the outer frontier','test colonial response'],
+  ['THE IMPERIAL SHADOW','Veyra Reach','an unknown Imperial remnant','the abandoned relay lanes','recover warning data'],
+  ['THE RED EXPANSE','Red Meridian','a marauder warband','the scorched border systems','secure an open route'],
+  ['THE SILENT ARMADA','Orpheon Verge','forces following a dormant fleet signal','the deep approach corridors','keep the route under watch'],
+  ['THE DAWN LINE','Archeon Basin','a compact hostile command','the final frontier settlements','establish a permanent defense']
+ ];
+ const stages=['OUTPOST','ENCROACHMENT','CONVERGENCE','SIEGE','RECONQUEST','COUNTERSTRIKE','LAST LIGHT','ENDURANCE','PURSUIT','RECLAMATION'];
+ for(let n=5;n<100;n++){
+  const arc=arcs[Math.min(Math.floor(n/20),arcs.length-1)],phase=n%20;
+  const housing=n%3!==1;
+  campaign.push({title:`${roman[Math.floor(n/10)]||'X'}${roman[n%10]} · ${stages[Math.min(phase,9)]} ${n+1}`,brief:`${arc[0]} advances toward ${arc[1]}. ${arc[2]} hold ${arc[3]}; colonists must ${arc[4]} while defending the Imperial Core.`,objective:housing?'Build 4 residential districts and defeat the hostiles':'Eliminate every hostile force and secure the sector',debrief:`The Archeon force completes operation ${n+1} in ${arc[1]}. The route is stable, the frontier advances, and the next signal from the Imperial dark has been identified.`});
+ }
+})();
 let campaignProgress=0;try{campaignProgress=Math.max(0,Math.min(campaign.length-1,Number(localStorage.getItem('archeonCampaign')||0)))}catch(e){campaignProgress=0}
 const buildings={hab:{name:'Residential',cost:120,icon:'⌂',hp:300},power:{name:'Power Grid',cost:180,icon:'ϟ',hp:400},mine:{name:'Alloy Hub',cost:220,icon:'◇',hp:400},barracks:{name:'Command Post',cost:260,icon:'▥',hp:500},factory:{name:'War Foundry',cost:320,icon:'▣',hp:600},elite:{name:'Elite Academy',cost:420,icon:'✧',hp:650},turret:{name:'Ion Turret',cost:160,icon:'⌖',hp:350},lab:{name:'Research Lab',cost:280,icon:'⌬',hp:450},shield:{name:'Shield Dome',cost:350,icon:'◉',hp:700},road:{name:'Transit',cost:20,icon:'═',hp:100}};
 const techs=[['bc','Basic Construction',0,'hab','All residential districts'],['pg','Power Relays',0,'power','All fusion grids'],['ah','Alloy Refining',0,'mine','All alloy hubs'],['cp','Command Protocol',0,'barracks','Vanguard production'],['wf','War Foundry',3,'factory','Siege and aircraft'],['el','Elite Protocol',6,'elite','Elite Academy, Sentinel and Overseer'],['lt','Laser Tuning',1,'buff','+20% turret damage'],['tb','Titan Blueprint',5,'tank','Heavy siege unlock'],['dr','Drone Swarms',6,'drone','Combat drone unlock'],['hv','Habitat Array',2,'hab','+30 population / district'],['wd','Walker Drive',4,'tank','Siege speed +25%'],['sg','Shield Grid',5,'shield','Shield dome unlock'],['rx','Research Mesh',2,'lab','Research lab unlock'],['ix','Ion Saturation',7,'buff','+35% army damage'],['ms','Med Station',3,'buff','Units repair over time'],['ad','Aerospace Division',8,'falcon','Falcon fighter unlock'],['nq','Neural Command',9,'buff','Training 30% faster']];
